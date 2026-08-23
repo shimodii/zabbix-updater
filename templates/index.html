@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zabbix Host Importer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Zabbix Host Importer home">
+      <span class="brand-mark">Z</span>
+      <small>{{ zabbix_url }}</small>
+    </a>
+    <div class="header-actions">
+      <span id="connection" class="connection pending"><i></i> Checking Zabbix</span>
+      <a class="button secondary" href="/report.md">Download report</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="import-card" class="card import-card">
+      <div class="card-heading">
+        <p>One server per line in <code>IP:server-name</code> format.</p>
+        <button id="example" class="text-button" type="button">Use an example</button>
+      </div>
+      <label id="dropzone" class="dropzone">
+        <input id="file" type="file" accept=".txt,text/plain">
+        <span class="upload-icon">↑</span>
+        <strong>Drop a text file here</strong>
+        <span>or click to choose one</span>
+      </label>
+      <div class="divider"><span>or paste the list</span></div>
+      <textarea id="source" rows="5" spellcheck="false" placeholder="10.20.1.15:web-production-01&#10;10.20.1.16:web-production-02"></textarea>
+      <div class="card-footer">
+        <span id="parse-hint" class="hint">Blank lines and lines beginning with # are ignored.</span>
+        <button id="parse" class="button primary" type="button">Review servers <span>→</span></button>
+      </div>
+    </section>
+
+    <section id="review" class="card review-card hidden">
+      <div class="card-heading">
+        <p id="row-count">Complete each row before adding it.</p>
+        <button id="clear" class="text-button danger" type="button">Clear list</button>
+      </div>
+      <div id="parse-errors" class="notice warning hidden"></div>
+      <div class="defaults">
+        <div><strong>Apply defaults</strong><span>Set common values on all pending rows.</span></div>
+        <label>Host groups
+          <div id="default-group" class="multi-select" data-placeholder="Choose groups…">
+            <button class="multi-trigger" type="button" aria-expanded="false">Choose groups…</button>
+            <div class="multi-menu"></div>
+          </div>
+        </label>
+        <label>Proxy<select id="default-proxy"><option value="">No proxy</option></select></label>
+        <label>Template<select id="default-template"><option value="">No template</option></select></label>
+        <button id="apply-defaults" class="button secondary" type="button">Apply</button>
+      </div>
+      <div id="rows" class="rows"></div>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <article class="host-row">
+      <div class="row-status"><span class="index"></span><i></i></div>
+      <div class="fields">
+        <label>IP address<input name="ip" readonly></label>
+        <label>Host name<input name="name" maxlength="128" required></label>
+        <label>Visible name<input name="visible_name" maxlength="128"></label>
+        <label>Host groups <b>*</b>
+          <div class="multi-select" data-name="groupids" data-placeholder="Choose groups…">
+            <button class="multi-trigger" type="button" aria-expanded="false">Choose groups…</button>
+            <div class="multi-menu"></div>
+          </div>
+        </label>
+        <label>Proxy<select name="proxyid"></select></label>
+        <label>Template<select name="templateid"></select></label>
+        <label class="description">Description<textarea name="description" rows="2" maxlength="2048" placeholder="Location, purpose, owner…"></textarea></label>
+      </div>
+      <div class="row-action">
+        <button class="button primary add-host" type="button">Add to Zabbix</button>
+        <span class="result"></span>
+      </div>
+    </article>
+  </template>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
